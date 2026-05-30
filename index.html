@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>성능효율 대시보드</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f5f3;
+    color: #1a1a1a;
+    padding: 24px 20px;
+    min-height: 100vh;
+  }
+  .header {
+    margin-bottom: 20px;
+  }
+  .header h1 {
+    font-size: 18px;
+    font-weight: 500;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+  }
+  .header p {
+    font-size: 12px;
+    color: #888;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .kpi {
+    background: #fff;
+    border-radius: 10px;
+    padding: 12px 14px;
+    border-left: 3px solid transparent;
+    border: 0.5px solid #e5e5e3;
+    border-left: 3px solid #1D9E75;
+  }
+  .kpi.amber { border-left-color: #BA7517; }
+  .kpi-label { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .kpi-value { font-size: 22px; font-weight: 500; color: #1a1a1a; line-height: 1.2; }
+  .kpi-sub { font-size: 11px; margin-top: 4px; }
+  .up { color: #1D9E75; }
+  .dn { color: #A32D2D; }
+  .chart-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 0.5px solid #e5e5e3;
+    padding: 20px 24px;
+  }
+  .chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .chart-title { font-size: 14px; font-weight: 500; color: #1a1a1a; }
+  .chart-sub { font-size: 11px; color: #aaa; margin-top: 2px; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: #666;
+  }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .ld-bar { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .ld-line { width: 16px; height: 2.5px; display: inline-block; border-radius: 1px; background: #1a1a1a; }
+  .ld-dash { width: 16px; height: 0; display: inline-block; border-top: 2px dashed #E24B4A; }
+  .chart-wrap { position: relative; width: 100%; height: 340px; }
+  .note {
+    font-size: 11px;
+    color: #aaa;
+    text-align: right;
+    margin-top: 12px;
+  }
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+    .chart-wrap { height: 260px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📊 성능효율 대시보드</h1>
+  <p>전의도장 가동율 현황 | 산식: 생산공수 ÷ 투입공수 × 100 | 목표 90% 이상</p>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="kpi-label">Total 5월</div>
+    <div class="kpi-value">95.5%</div>
+    <div class="kpi-sub up">▲ +3.7%p (3월比)</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">지그</div>
+    <div class="kpi-value">102%</div>
+    <div class="kpi-sub up">▲ +12%p</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">PAD</div>
+    <div class="kpi-value">107%</div>
+    <div class="kpi-sub up">▲ +10%p</div>
+  </div>
+  <div class="kpi amber">
+    <div class="kpi-label">탈거</div>
+    <div class="kpi-value">94%</div>
+    <div class="kpi-sub up">▲ +8%p</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">La</div>
+    <div class="kpi-value">92%</div>
+    <div class="kpi-sub up">± 0%p</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">조립</div>
+    <div class="kpi-value">93%</div>
+    <div class="kpi-sub dn">▼ -2%p</div>
+  </div>
+</div>
+
+<div class="chart-card">
+  <div class="chart-header">
+    <div>
+      <div class="chart-title">공정별 성능효율 — 3월 → 4월 → 5월 시계열 복합 차트</div>
+      <div class="chart-sub">막대: 공정별 | 꺾은선: Total 추이 | 점선: 목표 90%</div>
+    </div>
+    <div class="legend">
+      <span><span class="ld-bar" style="background:rgba(24,95,165,0.65)"></span>지그</span>
+      <span><span class="ld-bar" style="background:rgba(29,158,117,0.65)"></span>PAD</span>
+      <span><span class="ld-bar" style="background:rgba(186,117,23,0.75)"></span>탈거</span>
+      <span><span class="ld-bar" style="background:rgba(131,73,175,0.65)"></span>La</span>
+      <span><span class="ld-bar" style="background:rgba(83,74,183,0.55)"></span>조립</span>
+      <span><span class="ld-line"></span>Total</span>
+      <span><span class="ld-dash"></span>목표 90%</span>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <canvas id="comboChart"
+      role="img"
+      aria-label="3월부터 5월까지 공정별 성능효율 막대와 Total 꺾은선 복합 차트. Total: 3월 91.8%, 4월 94.6%, 5월 95.5%">
+      공정별 3~5월 성능효율. Total: 91.8% → 94.6% → 95.5%
+    </canvas>
+  </div>
+
+  <div class="note">MES 신뢰 기준: 2026.04.11~ &nbsp;|&nbsp; Ver.1 (2026-05-30)</div>
+</div>
+
+<script>
+new Chart(document.getElementById('comboChart'), {
+  data: {
+    labels: ['3월', '4월', '5월'],
+    datasets: [
+      { type:'bar', label:'지그',  data:[90,93,102], backgroundColor:'rgba(24,95,165,0.65)',  borderRadius:4, order:2, yAxisID:'y' },
+      { type:'bar', label:'PAD',   data:[97,102,107],backgroundColor:'rgba(29,158,117,0.65)', borderRadius:4, order:2, yAxisID:'y' },
+      { type:'bar', label:'탈거',  data:[86,88,94],  backgroundColor:'rgba(186,117,23,0.75)', borderRadius:4, order:2, yAxisID:'y' },
+      { type:'bar', label:'La',    data:[92,93,92],  backgroundColor:'rgba(131,73,175,0.65)', borderRadius:4, order:2, yAxisID:'y' },
+      { type:'bar', label:'조립',  data:[95,98,93],  backgroundColor:'rgba(83,74,183,0.55)',  borderRadius:4, order:2, yAxisID:'y' },
+      {
+        type:'line', label:'Total',
+        data:[91.8, 94.6, 95.5],
+        borderColor:'#1a1a1a',
+        borderWidth:2.5,
+        pointRadius:7,
+        pointBackgroundColor:'#1a1a1a',
+        pointBorderColor:'#fff',
+        pointBorderWidth:2.5,
+        tension:0.3,
+        fill:false,
+        order:1,
+        yAxisID:'y'
+      },
+      {
+        type:'line', label:'목표 90%',
+        data:[90,90,90],
+        borderColor:'#E24B4A',
+        borderWidth:1.5,
+        borderDash:[6,4],
+        pointRadius:0,
+        fill:false,
+        order:1,
+        yAxisID:'y'
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        mode: 'index',
+        intersect: false,
+        callbacks: {
+          label: ctx => ctx.parsed.y !== null ? ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + '%' : ''
+        }
+      }
+    },
+    scales: {
+      x: {
+        ticks: { color:'#888', font:{ size:13 }, autoSkip:false },
+        grid: { color:'rgba(0,0,0,0.06)' }
+      },
+      y: {
+        min: 75, max: 115,
+        ticks: { color:'#888', font:{ size:12 }, callback: v => v+'%', stepSize:5 },
+        grid: { color:'rgba(0,0,0,0.06)' }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
